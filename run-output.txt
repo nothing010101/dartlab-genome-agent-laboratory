@@ -1,0 +1,50 @@
+engines: /home/hatch/workspace/poidh/dartlab/engines/six-engine-preview
+========================================================================
+STUDY A  multi-engine pipeline composability
+========================================================================
+A1 remove node1 -> {'component_sizes': [2, 1], 'largest_component_fraction_original': 0.5, 'scope': 'undirected static connectivity, not service availability'}  largest survivors [2, 3]
+A1 remove node2 -> {'component_sizes': [2, 1], 'largest_component_fraction_original': 0.5, 'scope': 'undirected static connectivity, not service availability'}  largest survivors [0, 1]
+A1 outputs identical: True; survivor sets differ: True
+   => membership is unrecoverable from engine output alone.
+A2 same edges: connectivity components=[3] (connected), push_sum max_error=30.0000 (no consensus); after manual symmetrisation max_error=7.11e-15
+A3 pipeline: components=[20, 1] survivors=20 consensus max_error=3.87e-08 queue stable=True util=0.667 routing row_policy=[0.255, 0.745]
+A3 engine calls=4, agent-written glue functions=2 (34 lines incl. docstrings), wall=17.9 ms
+   glue reimplements BFS component labelling (the connectivity engine's own job)
+   and index remapping + edge symmetrisation (no engine offers either).
+A4 ramsey->connectivity unaided: red_edges=[[0, 3], [0, 4], [1, 2], [1, 4], [2, 3]] components=[5]
+A5 failure idioms: causal -> returned dict {'status': 'ABSTAIN', 'reason': 'invalid adjustment'}; queue unstable -> stable=False, times=None; regret invalid -> raised ValueError: Invalid game or iteration count
+
+========================================================================
+STUDY B  can the agent trust each engine's self-reported diagnostics?
+========================================================================
+  push_sum.max_error                               trials= 100  diagnostic wrong=0
+  queue.stable + times                             trials= 100  diagnostic wrong=0
+  connectivity.largest_fraction                    trials= 100  diagnostic wrong=0
+  ramsey witness (triangles checked)               trials=   3  diagnostic wrong=0
+  causal estimate vs known ATE=2                   trials=   1  diagnostic wrong=0
+  regret lower<=v<=upper, translated payoffs       trials= 200  diagnostic wrong=168
+  => five engines' diagnostics are exact/honest in these trials;
+     regret's certificate is the outlier, and it fails SILENTLY.
+     A uniform 'trust the diagnostic field' agent policy is unsafe;
+     trust must be per-engine, which the API does not document.
+
+========================================================================
+STUDY C  naive agent vs metamorphic-guardrail agent (regret certificates)
+========================================================================
+control  C=0,    s=1   : naive accepted 0/200, of which FALSE certificate 0; guardrail flagged 0/200 (caught 0 of the false certificates, missed 0, false alarms 0); guardrail interval contains exact v 200/200; wall 2.29s for 400 engine calls
+translated C~1e9, s=1e-6: naive accepted 200/200, of which FALSE certificate 154; guardrail flagged 164/200 (caught 152 of the false certificates, missed 2, false alarms 0); guardrail interval contains exact v 200/200; wall 2.29s for 400 engine calls
+  guardrail cost: exactly 2x engine calls, no extra dependencies;
+  it converts a silent wrong answer into a flagged, corrected one.
+
+========================================================================
+INTEGRATION FRICTION PROBES
+========================================================================
+  package importable without sys.path surgery                NO __init__.py; bare `import regret_matching` fails outside engine dir
+  unknown/extra input keys                                   silently ignored by 6/6 engines (no error, no warning field)
+  misspelled optional parameter                              misspelled optional 'removedd' silently returns WRONG result [4] instead of [2, 1]
+  tuple inputs (natural Python)                              tuple rows/edges rejected by 3/3 engines tested (lists only)
+  error message specificity                                  error message names the offending field in 1/6 cases; regret steps=0: ValueError('Invalid game or iteration count'); regret ragged: ValueError('Expected rectangular matrix of at most 16 by 16'); push_sum bad edge: ValueError('Invalid directed edge'); ramsey nodes=9: ValueError('Only 3 through 6 vertices supported'); graph bad node: ValueError('Invalid graph'); queue bad rate: ValueError('arrival_rate outside [0, 1000000000.0]')
+  output provenance + JSON                                   provenance/version/warning fields in outputs: NONE (0/6 engines); all outputs JSON-serialisable: True
+  determinism across hash seeds                              identical example outputs across PYTHONHASHSEED 0/1/42: True
+
+wrote results.json
