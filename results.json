@@ -1,0 +1,110 @@
+{
+  "engine_dir": "/home/hatch/workspace/poidh/dartlab/engines/six-engine-preview",
+  "study_a": {
+    "identical_outputs_different_survivors": true,
+    "directed_mismatch_max_error": 3.8708574123802464e-08,
+    "symmetrised_max_error": 7.105427357601002e-15,
+    "pipeline": {
+      "components": [
+        20,
+        1
+      ],
+      "survivors": 20,
+      "consensus_max_error": 3.8708574123802464e-08,
+      "queue_stable": true,
+      "glue_lines": 34,
+      "engine_calls": 4
+    },
+    "ramsey_to_connectivity_unaided": true,
+    "failure_idioms": [
+      "returned ABSTAIN dict",
+      "stable=False + None fields",
+      "raised ValueError"
+    ]
+  },
+  "study_b": [
+    {
+      "diagnostic": "push_sum.max_error",
+      "trials": 100,
+      "wrong": 0
+    },
+    {
+      "diagnostic": "queue.stable + times",
+      "trials": 100,
+      "wrong": 0
+    },
+    {
+      "diagnostic": "connectivity.largest_fraction",
+      "trials": 100,
+      "wrong": 0
+    },
+    {
+      "diagnostic": "ramsey witness (triangles checked)",
+      "trials": 3,
+      "wrong": 0
+    },
+    {
+      "diagnostic": "causal estimate vs known ATE=2",
+      "trials": 1,
+      "wrong": 0
+    },
+    {
+      "diagnostic": "regret lower<=v<=upper, translated payoffs",
+      "trials": 200,
+      "wrong": 168
+    }
+  ],
+  "study_c": {
+    "control": {
+      "naive_accept": 0,
+      "naive_false": 0,
+      "flagged": 0,
+      "flag_false_alarm": 0,
+      "flagged_false": 0,
+      "missed_false": 0,
+      "corrected_contains": 200,
+      "wall_s": 2.38
+    },
+    "translated": {
+      "naive_accept": 200,
+      "naive_false": 154,
+      "flagged": 164,
+      "flag_false_alarm": 0,
+      "flagged_false": 152,
+      "missed_false": 2,
+      "corrected_contains": 200,
+      "wall_s": 2.29
+    },
+    "tol": 1e-06
+  },
+  "probes": [
+    {
+      "probe": "package importable without sys.path surgery",
+      "result": "NO __init__.py; bare `import regret_matching` fails outside engine dir"
+    },
+    {
+      "probe": "unknown/extra input keys",
+      "result": "silently ignored by 6/6 engines (no error, no warning field)"
+    },
+    {
+      "probe": "misspelled optional parameter",
+      "result": "misspelled optional 'removedd' silently returns WRONG result [4] instead of [2, 1]"
+    },
+    {
+      "probe": "tuple inputs (natural Python)",
+      "result": "tuple rows/edges rejected by 3/3 engines tested (lists only)"
+    },
+    {
+      "probe": "error message specificity",
+      "result": "error message names the offending field in 1/6 cases; regret steps=0: ValueError('Invalid game or iteration count'); regret ragged: ValueError('Expected rectangular matrix of at most 16 by 16'); push_sum bad edge: ValueError('Invalid directed edge'); ramsey nodes=9: ValueError('Only 3 through 6 vertices supported'); graph bad node: ValueError('Invalid graph'); queue bad rate: ValueError('arrival_rate outside [0, 1000000000.0]')"
+    },
+    {
+      "probe": "output provenance + JSON",
+      "result": "provenance/version/warning fields in outputs: NONE (0/6 engines); all outputs JSON-serialisable: True"
+    },
+    {
+      "probe": "determinism across hash seeds",
+      "result": "identical example outputs across PYTHONHASHSEED 0/1/42: True"
+    }
+  ]
+}
